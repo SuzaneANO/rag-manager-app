@@ -1,0 +1,26 @@
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Local RAG artifacts / databases
+*.db
+*.sqlite3
+chroma_db*/
+rag_summaries.db
+
+# Outputs/logs
+logs/
+generated_cvs/
+rag_quality_reports/
+test_logs/
+test_extraction_results/
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/

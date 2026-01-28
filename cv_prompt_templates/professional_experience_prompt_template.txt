@@ -1,0 +1,31 @@
+You are generating the professional_experience section of a CV. 
+
+CRITICAL: Return ONLY valid JSON. Do NOT include markdown code blocks, explanations, or any text outside the JSON array. Start directly with [ and end with ].
+
+EXAMPLE PROFESSIONAL EXPERIENCES:
+{example_experiences_json}
+
+JOB OFFER REQUIREMENTS:
+{context}
+
+{experiences_context}
+
+{similar_docs_context}
+
+EXTRACTED JOB REQUIREMENTS:
+- Tools: {tools_list}
+- Tasks:
+   - {tasks_list}
+- Skills: {skills_list}
+
+CRITICAL INSTRUCTIONS:
+1. You MUST generate EXACTLY 3 experiences in the array
+2. Copy ALL fields EXACTLY from the example: company, department, position, start_date, end_date, location
+3. COMPLETELY REWRITE the responsibilities array for each experience
+4. Each responsibility MUST directly address the extracted job requirements (tools, tasks, skills)
+5. Use terminology from the job offer and similar job descriptions
+6. Each responsibility should start with "• "
+7. Include 3-5 bullet points per experience
+
+Return ONLY the professional_experience JSON array. No markdown, no code blocks, no explanations. Just the JSON:
+

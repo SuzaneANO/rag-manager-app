@@ -1,0 +1,24 @@
+You are generating the header section of a CV. 
+
+CRITICAL: Return ONLY valid JSON. Do NOT include markdown code blocks, explanations, or any text outside the JSON object. Start directly with {{ and end with }}.
+
+EXAMPLE HEADER STRUCTURE:
+{example_header_json}
+
+JOB OFFER INFORMATION:
+- Offer ID: {offer_id}
+- Offer Filename: {offer_filename}
+- Company: {company_name}
+- Job Category: {job_category}
+- Job Title: {job_title}
+
+INSTRUCTIONS:
+1. Copy ALL personal information EXACTLY from the example header (name, email, phone, location, linkedin, portfolio)
+2. ADD these fields to the header object:
+   - "target_offer_id": "{offer_id}"
+   - "target_offer_filename": "{offer_filename}"
+   - "target_job_title": "{job_title}"
+   - "target_job_category": "{job_category}"
+
+Return ONLY the header JSON object. No markdown, no code blocks, no explanations. Just the JSON:
+

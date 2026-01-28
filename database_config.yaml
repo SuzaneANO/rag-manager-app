@@ -1,0 +1,110 @@
+# Database Configuration for CV Generation Scripts
+# This file allows you to choose which database the cv_generation scripts will use
+# and which rows/lines to include in queries
+
+# SQL Database Configuration
+database:
+  # Path to the SQLite database file
+  # Examples:
+  #   - "rag_summaries.db" (default)
+  #   - "production_rag_summaries.db"
+  #   - "test_rag_summaries.db"
+  sql_db_path: "rag_summaries.db"
+  
+  # Vector Database Paths (optional, used by some scripts)
+  # These are used for semantic search functionality
+  # Each type has its own separate vector database directory
+  summaries_vector_db_path: "chroma_db"  # For summaries (class/education content)
+  experiences_vector_db_path: "chroma_db_experiences"  # For professional/academic experiences
+  offers_vector_db_path: "chroma_db_job_offers"  # For job offers/descriptions
+  vector_db_path: "chroma_db"  # Legacy/fallback path (used by some older scripts)
+  
+  # Row Filtering Configuration
+  # Use these filters to control which rows are included in queries
+  filters:
+    # Filter for summaries table
+    summaries:
+      # Include only specific summary IDs (leave empty or null to include all)
+      # Example: ["summary1", "summary2"] or null
+      summary_ids: null
+      
+      # Include only specific document IDs (leave empty or null to include all)
+      # Example: ["doc1", "doc2"] or null
+      doc_ids: null
+      
+      # Include only documents matching filename patterns (supports wildcards)
+      # Example: ["*class*.pdf", "project_*.pdf"] or null
+      filename_patterns: null
+      
+      # Include only specific content types
+      # Options: ["text", "table", "image"] or null for all
+      # Example: ["text"] to include only text summaries
+      content_types: null
+      
+      # Include only specific page numbers or ranges
+      # Example: [1, 2, 3] or [{"min": 1, "max": 10}] or null
+      page_numbers: null
+      
+      # Exclude specific summary IDs
+      # Example: ["summary_to_exclude"] or null
+      exclude_summary_ids: null
+      
+      # Exclude specific document IDs
+      # Example: ["doc_to_exclude"] or null
+      exclude_doc_ids: null
+    
+    # Filter for experiences table
+    experiences:
+      # Include only specific experience IDs (leave empty or null to include all)
+      # Example: ["exp1", "exp2"] or null
+      experience_ids: null
+      
+      # Include only specific experience types
+      # Options: ["professional", "academic_project", "education"] or null for all
+      # Example: ["professional"] to include only professional experiences
+      experience_types: null
+      
+      # Include only experiences from specific organizations
+      # Example: ["Company A", "Company B"] or null
+      organizations: null
+      
+      # Include only experiences matching organization name patterns
+      # Example: ["*Tech*", "*University*"] or null
+      organization_patterns: null
+      
+      # Date range filters (format: "YYYY-MM-DD" or null)
+      # Only include experiences that overlap with this date range
+      start_date_min: null  # Example: "2020-01-01"
+      start_date_max: null  # Example: "2023-12-31"
+      end_date_min: null
+      end_date_max: null
+      
+      # Exclude specific experience IDs
+      # Example: ["exp1", "exp2"] or null
+      exclude_experience_ids: null
+    
+    # Filter for offers table
+    offers:
+      # Include only specific offer IDs (leave empty or null to include all)
+      # Example: ["offer1", "offer2"] or null
+      offer_ids: null
+      
+      # Include only offers matching filename patterns
+      # Example: ["*Indeed*", "*LinkedIn*"] or null
+      filename_patterns: null
+      
+      # Exclude specific offer IDs
+      # Example: ["offer1", "offer2"] or null
+      exclude_offer_ids: null
+      
+      # Date range filters (format: "YYYY-MM-DD" or null)
+      created_after: null  # Example: "2024-01-01"
+      created_before: null  # Example: "2024-12-31"
+
+# Additional Configuration (optional)
+# You can add other configuration options here as needed
+# For example:
+# output:
+#   output_dir: "generated_cvs"
+#   log_dir: "logs"
+

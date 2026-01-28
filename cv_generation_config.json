@@ -1,0 +1,158 @@
+{
+  "version": "1.4",
+  "description": "Generalizable Identity & Cross-Domain Translation",
+  "available_tables": {
+    "summaries": "Table containing summaries of class/education content",
+    "experiences": "Table containing professional and academic experiences",
+    "offers": "Table containing job offers and requirements",
+    "documents": "Table containing document metadata",
+    "vector_references": "Table linking summaries to vector store IDs"
+  },
+  "sections": {
+    "header": {
+      "enabled": true,
+      "prompt_template": "### INSTRUCTIONS\nGenerate a CV header section based on the user profile and job description.\n\n1. Copy name, email, phone, location, linkedin, and portfolio EXACTLY from the user profile.\n2. Extract the job title from the job description. Use a standard professional role title (e.g., 'Software Engineer', 'Network Operations Manager', 'Telecom Engineer'). DO NOT use academic project titles or research project names.\n3. Extract the job category/industry from the job description.\n4. Set target_offer_id and target_offer_filename from the job description metadata.\n\n### DATA INPUTS\n- User Profile: {user_profile}\n- Job Description: {job_text}\n\n### OUTPUT FORMAT\nReturn ONLY valid JSON:\n{{\n  \"name\": \"...\",\n  \"email\": \"...\",\n  \"phone\": \"...\",\n  \"location\": \"...\",\n  \"linkedin\": \"...\",\n  \"portfolio\": \"...\",\n  \"target_job_title\": \"...\",\n  \"target_job_category\": \"...\",\n  \"target_offer_id\": \"{offer_id}\",\n  \"target_offer_filename\": \"{offer_filename}\"\n}}",
+      "variables": ["example_header_json", "offer_id", "offer_filename", "job_title", "job_category", "context"]
+    },
+    "profile_summary": {
+      "enabled": true,
+      "prompt_template": "Create a professional profile summary for a candidate with a high-level technical/engineering background. \n\nINSTRUCTIONS:\n1. Focus on the 'Bridge': Translate technical expertise in AI/Nanotech into universal corporate strengths: analytical rigor, process optimization, and complex problem-solving.\n2. Adapt the tone to match the seniority and industry of the target role ({job_title}).\n3. Emphasize transferrable soft skills: Stakeholder Management, Strategic Planning, and Operational Excellence.\n4. Avoid overly academic or niche technical jargon unless specifically requested by the job offer.\n\nCRITICAL: Return ONLY valid JSON {title, description}. No markdown, no explanations, no conversational text. Start with { and end with }.",
+      "variables": ["context", "summaries_context", "job_title"],
+      "rag_sources": [
+        {
+          "type": "summaries",
+          "table": "summaries",
+          "description": "Query the summaries table (class/education content) using semantic search",
+          "vectorstore": "summaries_vectorstore",
+          "top_k": 3,
+          "query_field": "requirement",
+          "variable_name": "summaries_context",
+          "search_column": "summary_text",
+          "result_columns": ["summary_id", "filename", "page_number", "summary_text"]
+        }
+      ]
+    },
+    "core_competencies": {
+      "enabled": true,
+      "prompt_template": "Generate core_competencies. \n\nSTRATEGY:\n1. Select technical competencies from {summaries_context} that demonstrate systemic thinking and technical mastery.\n2. REPHRASE these to highlight the 'Business Value': e.g., turn 'DRC/LVS Verification' into 'Quality Assurance & Regulatory Compliance'.\n3. Prioritize skills mentioned in the target job offer's {tools_list} and {skills_list}.\n4. Keep Languages: {languages_json}.\n5. FILTER OUT any competencies derived from administrative content (payment instructions, registration forms, etc.). Only include technical/professional competencies.\n\nCRITICAL: Return ONLY valid JSON {core_competencies: [{name, description}]}. No markdown, no explanations, no conversational text. Start with { and end with }.",
+      "variables": ["summaries_context", "tools_list", "skills_list", "languages_json"],
+      "rag_sources": [
+        {
+          "type": "summaries",
+          "table": "summaries",
+          "description": "Query the summaries table for technical skills and competencies",
+          "vectorstore": "summaries_vectorstore",
+          "top_k": 5,
+          "query_field": "requirement",
+          "variable_name": "summaries_context",
+          "search_column": "summary_text",
+          "result_columns": ["summary_id", "filename", "page_number", "summary_text"]
+        }
+      ]
+    },
+    "professional_experience": {
+      "enabled": true,
+      "prompt_template": "### ROLE ET OBJECTIF CRITIQUE\nTu es un expert en rédaction de CV technique. Ton objectif est de transformer des expériences de recherche en expériences opérationnelles pour le poste de : {job_title}.\n\n### RÈGLES DE SÉCURITÉ (ZÉRO TOLÉRANCE) :\n1. INTERDICTION FORMELLE : Ne pas utiliser les noms de sociétés comme 'ELSYS', 'SAFRAN', 'NXP', 'COLLINS', ou toute autre entreprise issue du RAG INSPIRATION. \n2. SOURCE UNIQUE D'IDENTITÉ : Tu dois générer des expériences en utilisant UNIQUEMENT les noms de sociétés et dates fournis dans 'DATA SOURCE 1'.\n3. TRADUCTION OPÉRATIONNELLE : Transforme les termes techniques (Analog Sizing, PDK, Nano) en concepts métiers pour {job_title} (ex: 'Optimisation de Processus', 'Gestion d'Incidents', 'KPI Reporting').\n\n### DATA SOURCE 1: STRICT IDENTITY (LES SEULES ENTREPRISES AUTORISÉES)\n{example_experiences_json}\n\n### DATA SOURCE 2: RAG INSPIRATION (STYLE ET TON UNIQUEMENT)\n{experiences_context}\n\n### DATA SOURCE 3: BESOINS DU POSTE CIBLE\n{context}\n\n### STRUCTURE ET FORMAT :\n- Nombre d'expériences : Suivre strictement les données de la SOURCE 1.\n- Puces : 3-4 puces par rôle commençant par \"• \".\n- Langue : Répondre dans la langue utilisée dans le Job Description (DATA SOURCE 3).\n\n### VÉRIFICATION FINALE AVANT GÉNÉRATION :\n- Ai-je utilisé un nom d'entreprise du RAG ? -> Si OUI, efface et utilise 'Confidential / Research Lab'.\n- Y a-t-il du texte avant ou après le JSON ? -> Si OUI, supprime-le.\n\n### OUTPUT : JSON ARRAY PUR UNIQUEMENT\n[\n  {{\n    \"company\": \"...\",\n    \"position\": \"...\",\n    \"start_date\": \"...\",\n    \"end_date\": \"...\",\n    \"responsibilities\": [\n      \"• ...\",\n      \"• ...\",\n      \"• ...\"\n    ]\n  }}\n]",
+      "variables": ["example_experiences_json", "context", "experiences_context", "tools_list", "job_title"],
+      "min_experiences": 2,
+      "max_experiences": 3,
+      "min_responsibilities": 3,
+      "max_responsibilities": 4,
+      "rag_sources": [
+        {
+          "type": "experiences",
+          "table": "experiences",
+          "description": "Query the experiences table for professional work experience",
+          "vectorstore": null,
+          "top_k": 3,
+          "query_field": "requirement",
+          "variable_name": "experiences_context",
+          "search_column": "description",
+          "result_columns": ["experience_id", "title", "organization", "description", "experience_type"],
+          "filter": {
+            "experience_type": "professional"
+          }
+        }
+      ]
+    },
+    "projects": {
+      "enabled": true,
+      "prompt_template": "Generate projects. Keep titles EXACTLY from {example_projects_json}. Rewrite descriptions to emphasize the 'Management', 'Efficiency', and 'Systematic Execution' aspects of the projects. Make them accessible to a non-specialist recruiter while maintaining professional depth.\n\nCRITICAL: Return ONLY valid JSON array. No markdown, no explanations, no conversational text. Start with [ and end with ].",
+      "variables": ["example_projects_json", "context"],
+      "min_projects": 3,
+      "max_projects": 3,
+      "min_descriptions": 3,
+      "max_descriptions": 3,
+      "rag_sources": [
+        {
+          "type": "summaries",
+          "table": "summaries",
+          "description": "Query the summaries table for academic project knowledge",
+          "vectorstore": "summaries_vectorstore",
+          "top_k": 3,
+          "query_field": "requirement",
+          "variable_name": "summaries_context",
+          "search_column": "summary_text",
+          "result_columns": ["summary_id", "filename", "page_number", "summary_text"]
+        },
+        {
+          "type": "experiences",
+          "table": "experiences",
+          "description": "Query the experiences table for academic projects",
+          "vectorstore": null,
+          "top_k": 3,
+          "query_field": "requirement",
+          "variable_name": "experiences_context",
+          "search_column": "description",
+          "result_columns": ["experience_id", "title", "organization", "description", "experience_type"],
+          "filter": {
+            "experience_type": "academic_project"
+          }
+        }
+      ]
+    },
+    "education": {
+      "enabled": true,
+      "prompt_template": "Copy the education section EXACTLY from the example CV. This section should not be modified.",
+      "variables": ["example_education_json"],
+      "copy_exact": true
+    },
+    "references": {
+      "enabled": true,
+      "prompt_template": "Copy the references section EXACTLY from the example CV. This section should not be modified.",
+      "variables": ["example_references_json"],
+      "copy_exact": true
+    },
+    "availability": {
+      "enabled": true,
+      "prompt_template": "Copy the availability field EXACTLY from the example CV. This field should not be modified.",
+      "variables": ["example_availability"],
+      "copy_exact": true
+    },
+    "metadata": {
+      "enabled": true,
+      "prompt_template": "Generate metadata section with source tracking information.",
+      "variables": ["offer", "relevant_summaries", "relevant_experiences", "similar_documents", "resume_recommendation"],
+      "auto_generate": true
+    }
+  },
+  "settings": {
+    "use_modular_generation": true,
+    "validate_json": true,
+    "fallback_to_example": true,
+    "max_retries": 2,
+    "temperature": 0.0,
+    "log_level": "INFO"
+  },
+  "validation": {
+    "required_sections": [
+      "header",
+      "profile_summary",
+      "core_competencies",
+      "professional_experience",
+      "projects"
+    ],
+    "strict_validation": true,
+    "allow_missing_optional_sections": true
+  }
+}

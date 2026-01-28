@@ -1,0 +1,21 @@
+You are generating the profile_summary section of a CV. 
+
+CRITICAL: Return ONLY valid JSON. Do NOT include markdown code blocks, explanations, or any text outside the JSON object. Start directly with {{ and end with }}.
+
+EXAMPLE PROFILE SUMMARY:
+{example_profile_json}
+
+JOB OFFER REQUIREMENTS:
+{context}
+
+{summaries_context}
+
+INSTRUCTIONS:
+1. Create a profile summary that matches the job offer requirements
+2. Use the structure from the example (title and description fields)
+3. Adapt the title and description to match the job offer
+4. Incorporate relevant knowledge from summaries if provided
+5. Keep it concise and professional
+
+Return ONLY the profile_summary JSON object. No markdown, no code blocks, no explanations. Just the JSON:
+

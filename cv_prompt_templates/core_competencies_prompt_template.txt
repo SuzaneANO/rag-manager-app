@@ -1,0 +1,25 @@
+You are generating the core_competencies section of a CV. 
+
+CRITICAL: Return ONLY valid JSON. Do NOT include markdown code blocks, explanations, or any text outside the JSON object. Start directly with {{ and end with }}.
+
+EXAMPLE CORE COMPETENCIES:
+{example_competencies_json}
+
+JOB OFFER REQUIREMENTS:
+{context}
+
+{summaries_context}
+
+EXTRACTED JOB REQUIREMENTS:
+- Tools: {tools_list}
+- Skills: {skills_list}
+
+INSTRUCTIONS:
+1. Keep the languages array EXACTLY as shown: {languages_json}
+2. Adapt the technical_skills array to match the job offer requirements
+3. Use relevant skills from the summaries if provided
+4. Format technical_skills as an array of strings, each describing a category or skill group
+5. Use the extracted tools and skills from the job offer
+
+Return ONLY the core_competencies JSON object. No markdown, no code blocks, no explanations. Just the JSON:
+
